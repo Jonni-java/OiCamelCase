@@ -1,0 +1,31 @@
+id = "suncall.oi.camelcase"
+name = "OiCamelCase"
+version = "0.1.0"
+description = "Cycle identifiers through camelCase, PascalCase, snake_case, CONSTANT_CASE and kebab-case, with three digit modes. OpenIDEA only; not for JetBrains IDEA."
+# Overview: docs/overview.md is the fallback, docs/overview.zh-CN.md the Chinese one.
+description-file = "docs/overview.md"
+authors = ["SunCall (日出来电)"]
+homepage = "https://suncall.net"
+license = "Apache-2.0"
+# What's New: docs/changelog.md, with docs/changelog.zh-CN.md in Chinese.
+change-notes-file = "docs/changelog.md"
+categories = ["tools"]
+# `description-file` and `change-notes-file` are API 1.18.
+engines.openidea = "^1.18"
+wasm = "dist/plugin.wasm"
+activation = ["on-command:*"]
+icon = "icons/plugin.svg"
+icon-dark = "icons/plugin_dark.svg"
+
+[capabilities]
+required = ["editor.read", "editor.write"]
+
+[[contributes.commands]]
+id = "cycle"
+title = "OiCamelCase: Cycle Naming Style"
+category = "OiCamelCase"
+when = "editorFocus"
+
+[[contributes.keymaps]]
+command = "cycle"
+key = "Shift+Alt+U"

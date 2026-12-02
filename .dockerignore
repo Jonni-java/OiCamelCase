@@ -1,0 +1,5 @@
+target/
+.git/
+.trae/
+dist/
+README.md
