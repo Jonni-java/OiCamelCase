@@ -411,7 +411,9 @@ OiCamelCase/
 │  ├─ overview.md      # 概览基准（英文，description-file）
 │  ├─ overview.zh-CN.md    # 中文概览
 │  ├─ changelog.md     # 更新说明基准（英文，change-notes-file）
-│  └─ changelog.zh-CN.md   # 中文更新说明
+│  ├─ changelog.zh-CN.md   # 中文更新说明
+│  ├─ help.md          # 完整帮助：安装、使用、构建、打包、发布、排错（英文）
+│  └─ help.zh-CN.md    # 完整帮助中文版
 ├─ registry/           # 提交到社区 registry 仓库的两个文件（PR 用）
 │  ├─ publishers/suncall.toml
 │  └─ plugins/suncall.oi.camelcase.toml
