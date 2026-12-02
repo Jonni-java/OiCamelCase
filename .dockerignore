@@ -2,4 +2,4 @@ target/
 .git/
 .trae/
 dist/
-README.md
+README*.md
