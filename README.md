@@ -1,6 +1,6 @@
 # OiCamelCase 项目需求文档
 
-> SunCall（日出来电）出品 · OpenIDEA 专属驼峰命名转换插件
+> 日出来电（SunCall）出品 · OpenIDEA 专属驼峰命名转换插件 · [suncall.net](https://suncall.net)
 
 本文档同时面向两类读者：
 - **人类读者**：快速理解这个插件要做什么、做到什么程度、怎么验收。
@@ -25,7 +25,7 @@
 
 ### 3. 品牌与命名规范
 
-- 作者署名：SunCall（日出来电）
+- 作者署名：日出来电（SunCall），网址 [suncall.net](https://suncall.net)
 - 插件展示名称：OiCamelCase
 - 插件唯一标识（相当于身份证，全局不可重复）：`suncall.oi.camelcase`
 - 项目仓库目录名：`suncall-oi-camelcase`
@@ -35,7 +35,7 @@
 
 ### 4. 所属系列（长期规划，仅作上下文，不在本项目内实现）
 
-SunCall 计划围绕 OpenIDEA 打造一套 Java 开发者工具集，本项目是其中第一个：
+日出来电（SunCall）计划围绕 OpenIDEA 打造一套 Java 开发者工具集，本项目是其中第一个：
 - OiCamelCase：命名风格转换（本项目）
 - OiMyBatisNav：MyBatis 的 Mapper XML 与 Java 接口双向跳转
 - OiCodeGlance：编辑器右侧代码缩略地图

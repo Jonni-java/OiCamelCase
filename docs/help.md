@@ -1,9 +1,9 @@
 # OiCamelCase Help
 
-OiCamelCase is an OpenIDEA plugin by SunCall. It cycles the identifier under the caret — or the selected text — through camelCase, PascalCase, snake_case, SCREAMING_SNAKE_CASE and kebab-case, one step per key press. Identifiers with digits also pass through three digit modes.
+OiCamelCase is an OpenIDEA plugin made by SunCall. It cycles the identifier under the caret — or the selected text — through camelCase, PascalCase, snake_case, SCREAMING_SNAKE_CASE and kebab-case, one step per key press. Identifiers with digits also pass through three digit modes.
 
-- Author: SunCall
-- Website: <https://suncall.net>
+- Made by: SunCall
+- Website: [suncall.net](https://suncall.net)
 - License: Apache-2.0
 - Source: <https://github.com/Jonni-java/OiCamelCase>
 

@@ -1,9 +1,9 @@
 # OiCamelCase 帮助文档
 
-OiCamelCase 是 SunCall 出品的 OpenIDEA 插件：把光标所在的标识符（或选中的文本）在 camelCase、PascalCase、snake_case、SCREAMING_SNAKE_CASE、kebab-case 之间循环切换，每按一次快捷键前进一步；带数字的标识符还会依次经过三种数字处理方式。
+OiCamelCase 是日出来电（SunCall）出品的 OpenIDEA 插件：把光标所在的标识符（或选中的文本）在 camelCase、PascalCase、snake_case、SCREAMING_SNAKE_CASE、kebab-case 之间循环切换，每按一次快捷键前进一步；带数字的标识符还会依次经过三种数字处理方式。
 
-- 开发方：SunCall（日出来电）
-- 作者网站：<https://suncall.net>
+- 出品：日出来电（SunCall）
+- 作者网站：[suncall.net](https://suncall.net)
 - 许可：Apache-2.0
 - 源码：<https://github.com/Jonni-java/OiCamelCase>
 
