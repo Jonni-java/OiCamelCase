@@ -1,8 +1,24 @@
 # OiCamelCase Help
 
+## ⚠️ Keyboard shortcuts changed in 0.2.0
+
+**Forward `Shift+Alt+N` · Backward `Shift+Alt+B` · Preview `Shift+Alt+K`**
+
+Use Option instead of Alt on macOS. **The old `Shift+Alt+U` still cycles forward when free.** Your personal bindings take priority.
+
+> **Restore the new N / B / K defaults**
+> Open Settings → Keymap, search for `OiCamelCase`, right-click a customized forward, backward or preview command, select **Reset Shortcuts** and apply the change. You can remove the separate legacy U binding independently.
+>
+> **Prefer the old keys?**
+> Remove `Shift+Alt+U` from `Cycle Identifier Case` first. The legacy shortcut works as soon as U is free. To assign U directly to Cycle, remove it from the legacy command first.
+
+A one-time notice appears on first use of 0.2.0. Private storage records only the version of this notice. OiCamelCase leaves your keymap unchanged.
+
+---
+
 > Made by SunCall · Website: [suncall.net](https://suncall.net)
 
-OiCamelCase is a naming-style cycling plugin for OpenIDEA: it cycles the identifier under the caret — or the selected text — through **camelCase → PascalCase → snake_case → SCREAMING_SNAKE_CASE → kebab-case**, one step per key press. Identifiers with digits also pass through three digit modes.
+OiCamelCase is a naming-style conversion plugin for OpenIDEA: cycle forward or backward across **9 naming styles** and **3 digit modes**, jump directly with a **live-preview Quick Pick**, transform multi-line / multi-cursor selections, or batch-convert recognized identifiers in a selection — all configurable in native IDE Settings.
 
 - Made by: SunCall
 - Website: [suncall.net](https://suncall.net)
@@ -10,117 +26,166 @@ OiCamelCase is a naming-style cycling plugin for OpenIDEA: it cycles the identif
 - Mirror (Gitee): [gitee.com/jonniyang/oi-camel-case](https://gitee.com/jonniyang/oi-camel-case.git)
 - Mirror (GitCode): [gitcode.com/J_onni/OiCamelCase](https://gitcode.com/J_onni/OiCamelCase.git)
 - License: Apache-2.0
-- Version: 0.1.0
+- Version: 0.2.0
 - Platform: OpenIDEA only — not for JetBrains IDEA
 
 ## 1. What it solves
 
-The same concept in Java backend code lives under several naming styles: a database column is `user_name`, the Java field is `userName`, the constant is `USER_NAME`, the REST path is `user-name`. Rewriting them by hand is error-prone, easily misses a letter or a capital, and leaves several undo steps behind.
+The same concept in backend and full-stack code lives under many naming styles: `user_name` in SQL, `userName` in Java/TS, `USER_NAME` for constants, `user-name` in REST routes, `user.name` in Spring properties, `User-Name` in HTTP headers, and `User Name` in UI labels. Rewriting them by hand is error-prone and clutters undo history.
 
-OiCamelCase turns that into one key press: select the text or put the caret on the word, press the shortcut, and the naming style advances by one.
+OiCamelCase handles all of them with one key press or one selection, committed as a single undo step.
 
 ## 2. Features
 
-### 2.1 Five base styles
+### 2.1 Nine naming styles
 
-| Style | Example |
-|---|---|
-| camelCase | `userName` |
-| PascalCase | `UserName` |
-| snake_case | `user_name` |
-| SCREAMING_SNAKE_CASE | `USER_NAME` |
-| kebab-case | `user-name` |
+The default cycle keeps the first 5 styles from 0.1.0. All 9 styles can be added to the cycle in Settings or invoked anytime via the picker and direct commands:
+
+| Key | Style | Example | Typical use |
+|---|---|---|---|
+| `camel` | camelCase | `userName` | Variables, methods (default cycle) |
+| `pascal` | PascalCase | `UserName` | Classes, components (default cycle) |
+| `snake` | snake_case | `user_name` | DB columns, Python/Rust (default cycle) |
+| `screaming_snake` | SCREAMING_SNAKE_CASE | `USER_NAME` | Constants, env vars (default cycle) |
+| `kebab` | kebab-case | `user-name` | REST paths, CSS (default cycle) |
+| `dot` | dot.case | `user.name` | Spring `application.yml` / properties |
+| `train` | Train-Case | `User-Name` | HTTP headers (`X-Request-Id`) |
+| `space` | space case | `user name` | Logs, comments, prose labels |
+| `title` | Title Case | `User Name` | Enum display names, titles |
 
 ### 2.2 Three digit modes
 
-A digit run is a contiguous ASCII digit sequence such as `2` or `64`. Every style renders digits three ways:
+A digit run is a contiguous ASCII digit sequence such as `2` or `64`:
 
 | Mode | Rule | `user2Name` | `base64` | `HTTP2` |
 |---|---|---|---|---|
-| split | the digits become their own segment | `user_2_name` | `base_64` | `HTTP_2` |
-| previous | the digits stick to the preceding word | `user2_name` | `base64` | `HTTP2` |
-| next | the digits stick to the following word | `user_2name` | `base_64` | `HTTP_2` |
+| `split` | digits form their own segment | `user_2_name` | `base_64` | `HTTP_2` |
+| `previous` | digits stick to the preceding word | `user2_name` | `base64` | `HTTP2` |
+| `next` | digits stick to the following word | `user_2name` | `base_64` | `HTTP_2` |
 
-Trailing digits have no following word, so `next` gives the same result as `split`.
+In Settings, `digitMode` defaults to `cycle` (walks all 3 modes, compatible with 0.1.0), or can be fixed to `split`, `previous`, or `next` for one step per style.
 
-### 2.3 The full cycle
+### 2.3 Deduplicated cycle
 
-Five styles × three digit modes = 15 logical steps, ordered split → previous → next within each style. Starting from `user2Name`, pressing the shortcut repeatedly walks through 11 visible forms (steps equal to the current text are skipped):
+With default settings, `user2Name` walks through 11 visible forms:
 
 ```text
 user2Name → User2Name → user_2_name → user2_name → user_2name
-          → USER_2_NAME → USER2_NAME → USER2NAME
+          → USER_2_NAME → USER2_NAME → USER_2NAME
           → user-2-name → user2-name → user-2name → user2Name …
 ```
 
-Text without digits has five visible forms:
-
-```text
-userName → UserName → user_name → USER_NAME → user-name → userName …
-```
+Duplicate forms within the same cycle are deduplicated cleanly:
+- No digits: `userName → UserName → user_name → USER_NAME → user-name → userName`
+- Single word: `user → User → USER → user`
+- Trailing digits: `base64 → Base64 → base_64 → BASE_64 → BASE64 → base-64 → base64`
 
 ## 3. Installation
 
 Any of these:
 
-1. **Marketplace**: Settings › Plugins › Marketplace, search for OiCamelCase, install and allow `editor.read` / `editor.write` when asked.
-2. **Package file**: Settings › Plugins gear menu → Install Plugin from Package File…, pick `suncall.oi.camelcase-0.1.0.oiplugin`.
+1. **Marketplace**: Settings › Plugins › Marketplace, search for OiCamelCase, install and allow `editor.read` / `editor.write` / `storage`.
+2. **Package file**: Settings › Plugins gear menu → Install Plugin from Package File…, pick `suncall.oi.camelcase-0.2.0.oiplugin`.
 3. **Local folder**: Settings › Plugins gear menu → Install Plugin from Disk…, pick the project folder containing `plugin.toml` (an unsigned package shows a warning).
 
-Requires OpenIDEA 1.18 or newer.
+Requires OpenIDEA with **plugin API 1.19** or a later 1.x API. The application uses its own version number.
 
 ## 4. Usage
 
-### 4.1 Shortcut
+### 4.1 Shortcuts & commands
 
-| Platform | Default key |
+| Command | Windows / Linux | macOS | Purpose |
+|---|---|---|---|
+| `Cycle` | `Shift+Alt+N` | `Shift+Option+N` | Step forward |
+| `反向循环命名风格 (Backward)` | `Shift+Alt+B` | `Shift+Option+B` | Step backward |
+| `Pick Naming Style…` | `Shift+Alt+K` | `Shift+Option+K` | Live-preview Quick Pick menu |
+| `Convert Identifiers in Selection…` | — | — | Convert complete, recognized names in the selection |
+| `Convert to <Style>` (9 commands) | — | — | Convert directly to a target style |
+
+The 13 primary commands are grouped cleanly under the **`OiCamelCase ▸`** submenu in the editor right-click context menu, and can be bound in Settings › Keymap or invoked via Find Action (`⌘⇧A` / `Ctrl+Shift+A`).
+
+**Permissions**  `editor.read` reads the active document and selection. `editor.write` applies edits and restores carets. `storage` saves only the shortcut notice version, with no file contents or paths.
+
+### 4.2 Caret word, selections, and wrappers
+
+- **Caret words** normally stop at dots, so a caret on `bar` in `foo.bar` converts only `bar`. The default `auto` protects subtraction in code. It recognizes hyphenated words in CSS, HTML, YAML, JSON, Markdown and paired quotes. Choosing `always` also joins `a-b` in code. Leading, trailing and repeated minus signs are preserved.
+- **Consecutive conversions** recognize dots, spaces and hyphens in the previous result only at the same position and document version. The `never` setting always stops caret expansion at a hyphen, even inside quotes or after a conversion.
+- **Code expressions** like `return userName;` and `this.userName` are skipped when selected as a whole. To convert phrases or dotted names, select them in plain text, configuration files or quotes.
+- **Explicit selection** limits changes to the selected text. Cycle, direct and preview commands can convert a selected keyword or type name. For example, you can change Java’s `String` to `string`. By default, outer quotes, brackets and trailing `,`, `;` and `:` stay intact (e.g. `"user_name",` → `"USER_NAME",`).
+- **Leading/trailing underscores**: Preserved by default (e.g. `_userName` → `_user_name`, `__init__` → `__INIT__`).
+
+### 4.3 Multi-line, multiple cursors, and batch conversion
+
+- Multi-line selections advance line by line while preserving indentation and `\n` / `\r\n`.
+- Multiple cursors and selections advance independently; overlapping selections are applied once.
+- Multi-target previews prefer a sample containing digits and keep different styles selectable even if they look identical on that sample.
+- Run **Convert Identifiers in Selection…** to process complete identifiers. Overlapping selections count once. A document version change during preview or submission cancels the edit. Reselect the text to try again.
+- All edits from one command commit as a **single undo step** (`⌘Z` / `Ctrl+Z`).
+
+#### Batch conversion scope
+
+| File type | Behavior |
 |---|---|
-| Windows / Linux | `Shift+Alt+U` |
-| macOS | `Shift+Option+U` |
+| JSON / JSONC | Converts unescaped keys only. Preserves values and cancels the operation if duplicate keys would occur in an object. |
+| SQL, Java, Kotlin, Scala, JavaScript, TypeScript, Python, Rust | Skips recognized keywords, comments, strings and numbers. Offers camelCase, PascalCase, snake_case and SCREAMING_SNAKE_CASE to avoid inserting dots, spaces or minus signs into code. |
+| Plain text | Supports all nine target styles. Quoted text and comments are skipped. |
+| Other languages | Skips the batch operation. Direct commands are available for individual names. |
 
-Rebind it in Settings › Keymap (search for `OiCamelCase`), or run `OiCamelCase: Cycle Naming Style` from Find Action (macOS `⌘⇧A`, Windows/Linux `Ctrl+Shift+A`).
+For example, converting `SELECT user_id FROM sys_user WHERE status='IN_PROGRESS';` to camelCase yields `SELECT userId FROM sysUser WHERE status='IN_PROGRESS';`.
 
-### 4.2 Caret word and selections
+To convert a field list or JSON to lower camel case, select the text and choose **OiCamelCase → Convert Identifiers in Selection → camelCase**. A plain list such as `user_id, order_no` becomes `userId, orderNo`. Repeated entries in plain text are allowed.
 
-- **No selection**: the word under the caret is used. Word characters are ASCII letters, digits, `_` and `-`; `.` is not one of them, so with the caret in `foo.bar` only `bar` is converted.
-- **With a selection**: only the selected text is processed.
+Separate objects in an array can each have a `userId`. If `user_id` would become a second `userId` in the same object, the entire operation is cancelled. The cycle, direct and preview commands also check sibling keys outside the selection. Enable `notifyOnSkip` to see the reason.
 
-### 4.3 Multi-line and multiple cursors
+Ordinary commands leave JSON escape sequences and unquoted literals intact. If the caret word includes the `n` from `\n`, select the word after the escape explicitly.
 
-- A multi-line selection advances line by line: each line detects its own style, and line count, indentation and `\n` / `\r\n` are preserved.
-- Only the trimmed core of each line is converted; a line containing semicolons, equals signs or quotes is left as it is.
-- Multiple cursors and selections are supported, each advancing independently; overlapping selections are applied once.
+**Source code**  The batch command processes complete identifiers in the selection, including type names, members, function names, imports and parameters. For example, converting `row.user_id = load_user()` to camelCase gives `row.userId = loadUser()`.
 
-### 4.4 Undo
+A matching name outside the selection does not block conversion. The plugin does not check for name collisions in source code or track references. References outside the selection and inside interpolated strings stay unchanged. Use the IDE’s rename feature to update references together.
 
-All edits of one command are committed as a single edit, so one `⌘Z` / `Ctrl+Z` reverts the whole command.
+Ordinary conversions try to keep each caret at the corresponding character. If OpenIDEA restricts plugins when opening standalone files, use a trusted project.
 
-## 5. Text that is left untouched
+**Repeated commands and large selections**  Converting `user_i_d` to camelCase gives `userId`. With `MySQL` protected, `my_sql_client` becomes `mysqlClient`. Repeating the same command preserves these spellings. A collision with a sibling key cancels the entire edit.
 
-The following are kept as they are, with only a warning in the IDE log — never an error dialog:
+Large selections omit unchanged outer text and can skip long gaps in a single undo step. If the remaining replacement text exceeds 8 MiB or 10,000 edits, the plugin keeps the original text and asks for a smaller selection even when `notifyOnSkip` is off.
 
-- digits only, e.g. `123`
-- CJK or other non-ASCII letters, e.g. `用户名`
-- punctuation, spaces, brackets or quotes, e.g. `user_name;`
-- mixed separators, e.g. `user-_name`
+**SQL**  You can convert an alias on its own or convert column, function and parameter names together. In SQL, converting `user_id = #{user_id}, order_no = ${order_no}` to camelCase gives `userId = #{userId}, orderNo = ${orderNo}`. Quoted text stays intact. The plugin cancels the batch if it detects that different column names in a statement would become identical. It checks names outside the selection and quoted identifiers it recognizes.
+
+In generic SQL and MySQL, the plugin cancels the batch if it detects ambiguous brackets or a backslash that makes the closing quote unclear. It does not connect to the database or verify that columns exist. It can miss dialect-specific quoting and conflicts between aliases and column names. Check target columns, alias references and parameter bindings before running the SQL.
+
+## 5. Settings (Settings › Plugins › OiCamelCase)
+
+Supports both Global and per-Project overrides:
+
+| Setting | Default | Description |
+|---|---|---|
+| `cycleStyles` | `["camelCase", "PascalCase", "snake_case", "SCREAMING_SNAKE_CASE", "kebab-case"]` | Ordered list of styles in the cycle (dropdown selection, reorderable; duplicates are automatically deduplicated at runtime) |
+| `digitMode` | `"cycle"` | Digit mode strategy: `cycle`, `split`, `previous`, or `next` |
+| `hyphenInWord` | `"auto"` | `auto` follows the language, `always` joins words across a single internal hyphen, `never` stops at hyphens |
+| `preserveAffixes` | `true` | Keep leading/trailing `_` intact (`_userName` → `_user_name`) |
+| `preserveWrappers` | `true` | Keep outer quotes/brackets and trailing `;`/`,`/`:` on explicit selections |
+| `protectedWords` | `[]` | Restores configured spellings in names such as `MySQLClient` and `getMySQLClient`. The first word in lower camel case stays lowercase, as in `mysqlClient`. |
+| `notifyOnSkip` | `false` | Notify on missing targets, version conflicts and batch results. Matching direct conversions stay silent |
+
+## 6. Text that is left untouched
+
+Standard cycle/direct commands skip the following (logged as Warn; optional notification when `notifyOnSkip` is enabled):
+
+- digits only (`123`) or underscores only (`___`)
+- CJK or other non-ASCII letters (`用户名`)
+- complex statements with spaces/operators (`String user_name = "a";` — use **Convert Identifiers in Selection…** instead)
+- mixed separators (`user-_name`)
 - no word under the caret, or no focused editor
-
-This is deliberate: the plugin would rather do nothing than swallow a character from your code.
-
-## 6. Single words and acronyms
-
-- For a single word (`user`) the camel, snake and kebab forms are identical, so the visible cycle is `user → User → USER → …`; fewer than five forms is ambiguity in the text itself.
-- Acronyms are tokenised correctly: `HTTPUrl` becomes `http_url` in snake_case (never `hTTPUrl`), `XMLParser` becomes `xml_parser`.
 
 ## 7. Troubleshooting
 
 | Symptom | What to do |
 |---|---|
-| Not in the marketplace | Make sure the IDE is 1.18+; the index updates with a delay, try Rescan Plugins in the Plugins gear menu |
-| Shortcut does nothing | It may be taken by the system or another plugin — rebind it in Keymap; make sure the caret is in an editable editor |
-| Text unchanged | It falls under section 5; look for the matching warning in the log |
-| Installed but not loaded | Open Help › Show Log, and confirm `editor.read` / `editor.write` were granted |
-| Changes not picked up | When loaded from a development folder, run Reload Plugins from Find Action |
+| Not in the marketplace | Verify support for plugin API 1.19 or a later 1.x API. Try Rescan Plugins in the Plugins gear menu |
+| The old U shortcut runs the built-in converter | Free the U shortcut from `Cycle Identifier Case` in Settings → Keymap, or use `Shift+Alt+N` |
+| Caret on `a-b` subtraction in Java joins both sides | Check both global and project settings for an explicit `always` override. Choose `auto` or `never` to protect subtraction |
+| Too many presses for digits | Set `digitMode` to `previous` (or `split` / `next`) in Settings |
+| Installed but not loaded | Check Help › Show Log and confirm `editor.read` / `editor.write` / `storage` are granted |
 
 Logs: **Help › Show Log in Finder / Explorer / Files**; plugin output is prefixed with `suncall.oi.camelcase`.
 
