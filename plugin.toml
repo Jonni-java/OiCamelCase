@@ -1,7 +1,7 @@
 id = "suncall.oi.camelcase"
 name = "OiCamelCase"
 version = "0.1.0"
-description = "Cycle identifiers through camelCase, PascalCase, snake_case, CONSTANT_CASE and kebab-case, with three digit modes. OpenIDEA only; not for JetBrains IDEA."
+description = "Cycle and convert identifiers across 9 naming styles (camelCase, PascalCase, snake_case, CONSTANT_CASE, kebab-case, dot.case, Train-Case, space case, Title Case) with configurable cycle order, digit modes, protected words, and live preview picker. OpenIDEA only; not for JetBrains IDEA."
 # Overview: docs/overview.md is the fallback, docs/overview.zh-CN.md the Chinese one.
 description-file = "docs/overview.md"
 authors = ["SunCall (日出来电)"]
@@ -10,8 +10,8 @@ license = "Apache-2.0"
 # What's New: docs/changelog.md, with docs/changelog.zh-CN.md in Chinese.
 change-notes-file = "docs/changelog.md"
 categories = ["tools"]
-# `description-file` and `change-notes-file` are API 1.18.
-engines.openidea = "^1.18"
+# SDK v0.1.56 generates a component targeting plugin API 1.19.
+engines.openidea = "^1.19"
 wasm = "dist/plugin.wasm"
 activation = ["on-command:*"]
 icon = "icons/plugin.svg"
@@ -20,12 +20,153 @@ icon-dark = "icons/plugin_dark.svg"
 [capabilities]
 required = ["editor.read", "editor.write"]
 
+[contributes.settings]
+schema = "settings.schema.json"
+
 [[contributes.commands]]
 id = "cycle"
-title = "OiCamelCase: Cycle Naming Style"
+title = "正向循环命名风格 (Cycle)"
 category = "OiCamelCase"
-when = "editorFocus"
+when = "textEditorActive"
+
+[[contributes.commands]]
+id = "cycle-backward"
+title = "反向循环命名风格 (Backward)"
+category = "OiCamelCase"
+when = "textEditorActive"
+
+[[contributes.commands]]
+id = "pick"
+title = "选择命名风格（实时预览）…"
+category = "OiCamelCase"
+when = "textEditorActive"
+
+[[contributes.commands]]
+id = "to-camel"
+title = "转为 camelCase"
+category = "OiCamelCase"
+when = "textEditorActive"
+
+[[contributes.commands]]
+id = "to-pascal"
+title = "转为 PascalCase"
+category = "OiCamelCase"
+when = "textEditorActive"
+
+[[contributes.commands]]
+id = "to-snake"
+title = "转为 snake_case"
+category = "OiCamelCase"
+when = "textEditorActive"
+
+[[contributes.commands]]
+id = "to-screaming-snake"
+title = "转为 SCREAMING_SNAKE_CASE"
+category = "OiCamelCase"
+when = "textEditorActive"
+
+[[contributes.commands]]
+id = "to-kebab"
+title = "转为 kebab-case"
+category = "OiCamelCase"
+when = "textEditorActive"
+
+[[contributes.commands]]
+id = "to-dot"
+title = "转为 dot.case"
+category = "OiCamelCase"
+when = "textEditorActive"
+
+[[contributes.commands]]
+id = "to-train"
+title = "转为 Train-Case"
+category = "OiCamelCase"
+when = "textEditorActive"
+
+[[contributes.commands]]
+id = "to-space"
+title = "转为 space case"
+category = "OiCamelCase"
+when = "textEditorActive"
+
+[[contributes.commands]]
+id = "to-title"
+title = "转为 Title Case"
+category = "OiCamelCase"
+when = "textEditorActive"
 
 [[contributes.keymaps]]
 command = "cycle"
 key = "Shift+Alt+U"
+
+[[contributes.menus]]
+menu = "editor.context"
+submenu = "OiCamelCase"
+command = "cycle"
+when = "textEditorActive"
+
+[[contributes.menus]]
+menu = "editor.context"
+submenu = "OiCamelCase"
+command = "cycle-backward"
+when = "textEditorActive"
+
+[[contributes.menus]]
+menu = "editor.context"
+submenu = "OiCamelCase"
+command = "pick"
+when = "textEditorActive"
+
+[[contributes.menus]]
+menu = "editor.context"
+submenu = "OiCamelCase"
+command = "to-camel"
+when = "textEditorActive"
+
+[[contributes.menus]]
+menu = "editor.context"
+submenu = "OiCamelCase"
+command = "to-pascal"
+when = "textEditorActive"
+
+[[contributes.menus]]
+menu = "editor.context"
+submenu = "OiCamelCase"
+command = "to-snake"
+when = "textEditorActive"
+
+[[contributes.menus]]
+menu = "editor.context"
+submenu = "OiCamelCase"
+command = "to-screaming-snake"
+when = "textEditorActive"
+
+[[contributes.menus]]
+menu = "editor.context"
+submenu = "OiCamelCase"
+command = "to-kebab"
+when = "textEditorActive"
+
+[[contributes.menus]]
+menu = "editor.context"
+submenu = "OiCamelCase"
+command = "to-dot"
+when = "textEditorActive"
+
+[[contributes.menus]]
+menu = "editor.context"
+submenu = "OiCamelCase"
+command = "to-train"
+when = "textEditorActive"
+
+[[contributes.menus]]
+menu = "editor.context"
+submenu = "OiCamelCase"
+command = "to-space"
+when = "textEditorActive"
+
+[[contributes.menus]]
+menu = "editor.context"
+submenu = "OiCamelCase"
+command = "to-title"
+when = "textEditorActive"
