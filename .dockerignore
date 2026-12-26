@@ -3,3 +3,5 @@ target/
 .trae/
 dist/
 README*.md
+*.key
+*.oiplugin

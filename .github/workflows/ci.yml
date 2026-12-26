@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    container:
+      image: rust:1.96-slim
+    steps:
+      - name: Install git and ca-certificates
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates
+          rm -rf /var/lib/apt/lists/*
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Add wasm32-wasip2 target and clippy
+        run: rustup target add wasm32-wasip2 && rustup component add clippy
+
+      - name: Run tests
+        run: cargo test
+
+      - name: Run clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Build wasm32-wasip2 release
+        run: cargo build --release --target wasm32-wasip2
