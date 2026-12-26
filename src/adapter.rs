@@ -6,7 +6,7 @@ use openidea_plugin::{Document, Error, LogLevel, NotificationLevel, PickItem, Te
 
 use crate::batch::{self, Language, Replacement};
 use crate::config::{HyphenInWord, PluginConfig, is_hyphen_friendly_language};
-use crate::core::{Converter, Direction, Style, Variant, is_convertible_text};
+use crate::core::{Converter, DigitMode, Direction, Style, Variant, is_convertible_text};
 use crate::selection::{
     EDIT_LIMIT, build_edits, is_quoted, mapped_selections, merge, selection_spans, touches_unicode,
     word_range,
@@ -17,6 +17,7 @@ pub(crate) enum Command {
     Cycle(Direction),
     ToStyle(Style),
     Pick,
+    Batch,
 }
 
 impl Command {
@@ -26,6 +27,7 @@ impl Command {
             "cycle" => Self::Cycle(Direction::Forward),
             "cycle-backward" => Self::Cycle(Direction::Backward),
             "pick" => Self::Pick,
+            "convert-selection-identifiers" => Self::Batch,
             "to-camel" => Self::ToStyle(Style::Camel),
             "to-pascal" => Self::ToStyle(Style::Pascal),
             "to-snake" => Self::ToStyle(Style::Snake),
@@ -118,13 +120,18 @@ impl Snapshot {
         word_range(text, at, false)
     }
 
-    /// 先展开光标再合并范围。
-    fn regions(&self, config: &PluginConfig, recent: &RecentEdits) -> Vec<Range<usize>> {
+    /// 先展开光标再合并范围，批量命令只处理非空显式选区。
+    fn regions(
+        &self,
+        command: Command,
+        config: &PluginConfig,
+        recent: &RecentEdits,
+    ) -> Vec<Range<usize>> {
         let spans = self
             .selections
             .iter()
             .map(|span| {
-                if span.is_empty() {
+                if span.is_empty() && !matches!(command, Command::Batch) {
                     self.caret_span(span.start, config.hyphen_in_word, recent)
                 } else {
                     span.clone()
@@ -235,7 +242,10 @@ fn execute(
     config: &PluginConfig,
     recent: &mut RecentEdits,
 ) -> Result<(), Error> {
-    let regions = snapshot.regions(config, recent);
+    let regions = snapshot.regions(command, config, recent);
+    if matches!(command, Command::Batch) {
+        return run_batch(editor, snapshot, &regions, config, recent);
+    }
     let tokens = snapshot.tokens(&regions, config, recent);
     if tokens.is_empty() {
         notify_or_log_skip(config, "no convertible identifier found");
@@ -258,6 +268,7 @@ fn execute(
             };
             TransformAction::Exact(variant)
         }
+        Command::Batch => unreachable!("batch conversion handled separately"),
     };
     let changes = convert_tokens(snapshot, tokens, action, &converter);
     if !changes.is_empty() {
@@ -328,6 +339,79 @@ fn commit_edits(
 ) -> Result<u64, Error> {
     let edits = build_edits(&document.text, regions, changes, selections)?;
     editor.apply_edits(document.version, &edits)
+}
+
+/// 批量命令按文档语法筛选标识符，提示数量以合并选区后的真实变更为准。
+fn run_batch(
+    editor: &TextEditor,
+    snapshot: &Snapshot,
+    regions: &[Range<usize>],
+    config: &PluginConfig,
+    recent: &mut RecentEdits,
+) -> Result<(), Error> {
+    if regions.is_empty() {
+        notify_or_log_skip(config, "select a block of code or text first");
+        return Ok(());
+    }
+    let Some(language) = Language::from_id(&snapshot.language) else {
+        notify_or_log_skip(config, "unsupported language for safe batch conversion");
+        return Ok(());
+    };
+    let converter = Converter::new(&config.convert);
+    let items: Vec<_> = Style::ALL
+        .iter()
+        .filter(|&&style| language.supports(style))
+        .map(|&style| {
+            let example = converter.exact(
+                "userName",
+                Variant {
+                    style,
+                    digit: DigitMode::Split,
+                },
+            );
+            PickItem::new(style.key(), style.label()).description(&example)
+        })
+        .collect();
+    let title = if is_zh_locale() {
+        "OiCamelCase：批量转换选区内标识符为"
+    } else {
+        "OiCamelCase: Convert Identifiers in Selection to"
+    };
+    let Some(key) = host::pick(title, &items)? else {
+        return Ok(());
+    };
+    let target =
+        Style::from_key(&key).ok_or_else(|| Error::Invalid("unknown naming style".into()))?;
+    let changes = match batch::replacements(
+        &snapshot.document.text,
+        regions,
+        language,
+        target,
+        &converter,
+        config.hyphen_in_word.includes_hyphen(&snapshot.language),
+    ) {
+        Ok(changes) => changes,
+        Err(reason) => {
+            notify_or_log_skip(config, reason);
+            return Ok(());
+        }
+    };
+    if changes.is_empty() {
+        notify_or_log_skip(config, "no identifiers needed conversion in selection");
+        return Ok(());
+    }
+    commit_edits(editor, &snapshot.document, regions, &changes, &[])?;
+    *recent = RecentEdits::default();
+    if config.notify_on_skip {
+        let count = changes.len();
+        let body = if is_zh_locale() {
+            format!("已将 {count} 个标识符转换为 {}", target.label())
+        } else {
+            format!("Converted {count} identifier(s) to {}", target.label())
+        };
+        host::notify(NotificationLevel::Info, "OiCamelCase", &body);
+    }
+    Ok(())
 }
 
 /// 返回用户选择的样式和数字模式。取消选择不会执行任何编辑。
@@ -418,12 +502,23 @@ fn notify_or_log_skip(config: &PluginConfig, detail: &str) {
         let body = if is_zh_locale() {
             let detail = match detail {
                 "no convertible identifier found" => "没有找到可转换的标识符",
+                "select a block of code or text first" => "请先选中代码或文本",
+                "unsupported language for safe batch conversion" => "当前语言暂不支持批量转换",
+                "no identifiers needed conversion in selection" => "选区内没有需要转换的标识符",
                 "duplicate JSON key after conversion" => "转换后同一对象中存在重复的 JSON 键",
                 "cannot edit escaped JSON keys" => "不转换含转义字符的 JSON 键",
                 "edit outside a JSON string" => "仅支持编辑 JSON 引号内的名称",
                 "cannot edit a JSON escape" => "选区包含 JSON 转义，请单独选中要转换的单词",
+                "ambiguous SQL escape" => "无法确定 SQL 反斜杠的转义规则，已保留原文",
+                "ambiguous SQL brackets" => "无法确定 SQL 的方括号是引用名还是数组，已保留原文",
+                "different SQL names would collide" => "转换后不同 SQL 名称会重名，已保留原文",
+                "ambiguous script slash" => "无法确定脚本中的斜杠是除号还是正则表达式",
+                "unterminated SQL parameter" => "SQL 参数占位符未闭合",
                 "unterminated literal" => "字符串、注释或正则表达式未闭合",
                 "unterminated JSON string" => "JSON 字符串没有闭合",
+                "the chosen style is not a valid identifier in this language" => {
+                    "当前语言不支持此标识符风格"
+                }
                 _ => detail,
             };
             format!("未执行转换：{detail}")
@@ -450,6 +545,7 @@ mod tests {
             (Command::Cycle(Direction::Forward), None),
             (Command::ToStyle(Style::Camel), None),
             (Command::Pick, Some("camel:split")),
+            (Command::Batch, Some("camel")),
         ] {
             let host = MockHost::install();
             host.open_editor("A.java", "java", "user_id", &[(0, 0, 0, 7)]);
@@ -491,7 +587,7 @@ mod tests {
         let editor = host.invocation().editor().unwrap();
         let snapshot = Snapshot::read(&editor).unwrap();
         let mut recent = RecentEdits::default();
-        let regions = snapshot.regions(config, &recent);
+        let regions = snapshot.regions(command, config, &recent);
         let tokens = snapshot.tokens(&regions, config, &recent);
         let skipped = input.lines().filter(|line| !line.trim().is_empty()).count() - tokens.len();
         execute(&editor, &snapshot, command, config, &mut recent).unwrap();

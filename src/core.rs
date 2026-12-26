@@ -2,7 +2,8 @@
 //!
 //! Nothing in this module talks to the editor: it handles identifier validation,
 //! tokenization (including acronyms, digits, underscores, and protected words),
-//! style conversion, cycle deduplication, and preview generation.
+//! style conversion, cycle deduplication, preview generation, and batch
+//! identifier replacement inside arbitrary code snippets.
 
 use std::collections::HashMap;
 
@@ -685,6 +686,52 @@ pub fn preview_variants(text: &str, options: &ConvertOptions) -> Vec<(String, Va
     Converter::new(options).previews(text, false)
 }
 
+/// 兼容旧调用方的整段转换。无语言信息时优先保护 SQL、JSON 和代码语法。
+/// 返回转换后的文本及实际变化数量；不能安全转换时原样返回。
+pub fn transform_identifiers_in_text(
+    text: &str,
+    target: Style,
+    options: &ConvertOptions,
+    include_hyphen: bool,
+) -> (String, usize) {
+    use crate::batch::{Language, replacements};
+    let trimmed = text.trim_start();
+    let language = if trimmed.starts_with(['{', '[']) {
+        Language::Json
+    } else if trimmed.split_whitespace().next().is_some_and(|word| {
+        matches!(
+            word.to_ascii_lowercase().as_str(),
+            "select" | "update" | "insert" | "delete" | "with" | "create"
+        )
+    }) {
+        Language::Sql
+    } else if include_hyphen && !text.contains([';', '=', '{', '}']) {
+        Language::Text
+    } else {
+        Language::Java
+    };
+    let whole = 0..text.len();
+    let Ok(edits) = replacements(
+        text,
+        std::slice::from_ref(&whole),
+        language,
+        target,
+        &Converter::new(options),
+        include_hyphen,
+    ) else {
+        return (text.to_owned(), 0);
+    };
+    let mut result = String::with_capacity(text.len());
+    let mut offset = 0;
+    for (span, replacement) in &edits {
+        result.push_str(&text[offset..span.start]);
+        result.push_str(replacement);
+        offset = span.end;
+    }
+    result.push_str(&text[offset..]);
+    (result, edits.len())
+}
+
 /// Splits continuous leading and trailing `_` characters from `text`.
 ///
 /// `_userName__` -> `("_", "userName", "__")`.
@@ -1337,6 +1384,18 @@ mod tests {
             sequence_with("userName", 3, Direction::Forward, &opts).join(" | "),
             "userName | user.name | User Name | userName"
         );
+    }
+
+    #[test]
+    fn batch_transforms_identifiers_inside_code_snippet() {
+        let opts = ConvertOptions::default();
+        let input = "SELECT user_name, create_time FROM sys_user WHERE id = 1; -- 用户Name";
+        let (out, changed) = transform_identifiers_in_text(input, Style::Camel, &opts, false);
+        assert_eq!(
+            out,
+            "SELECT userName, createTime FROM sysUser WHERE id = 1; -- 用户Name"
+        );
+        assert_eq!(changed, 3);
     }
 
     #[test]

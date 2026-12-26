@@ -1,6 +1,6 @@
 //! OiCamelCase: cycle and convert identifiers across nine naming styles and
-//! three digit modes, with configurable cycle order, protected words, and live
-//! Quick Pick preview.
+//! three digit modes, with configurable cycle order, protected words, live
+//! Quick Pick preview, and batch identifier conversion.
 //!
 //! OpenIDEA only; this is not a JetBrains IDEA plugin.
 

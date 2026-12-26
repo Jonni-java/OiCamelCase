@@ -1,7 +1,7 @@
 id = "suncall.oi.camelcase"
 name = "OiCamelCase"
 version = "0.1.0"
-description = "Cycle and convert identifiers across 9 naming styles (camelCase, PascalCase, snake_case, CONSTANT_CASE, kebab-case, dot.case, Train-Case, space case, Title Case) with configurable cycle order, digit modes, protected words, and live preview picker. OpenIDEA only; not for JetBrains IDEA."
+description = "Cycle and convert identifiers across 9 naming styles (camelCase, PascalCase, snake_case, CONSTANT_CASE, kebab-case, dot.case, Train-Case, space case, Title Case) with configurable cycle order, digit modes, protected words, live preview picker, and batch selection conversion. OpenIDEA only; not for JetBrains IDEA."
 # Overview: docs/overview.md is the fallback, docs/overview.zh-CN.md the Chinese one.
 description-file = "docs/overview.md"
 authors = ["SunCall (日出来电)"]
@@ -38,6 +38,12 @@ when = "textEditorActive"
 [[contributes.commands]]
 id = "pick"
 title = "选择命名风格（实时预览）…"
+category = "OiCamelCase"
+when = "textEditorActive"
+
+[[contributes.commands]]
+id = "convert-selection-identifiers"
+title = "批量转换选区内标识符…"
 category = "OiCamelCase"
 when = "textEditorActive"
 
@@ -115,6 +121,12 @@ when = "textEditorActive"
 menu = "editor.context"
 submenu = "OiCamelCase"
 command = "pick"
+when = "textEditorActive"
+
+[[contributes.menus]]
+menu = "editor.context"
+submenu = "OiCamelCase"
+command = "convert-selection-identifiers"
 when = "textEditorActive"
 
 [[contributes.menus]]
