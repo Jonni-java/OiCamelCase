@@ -14,11 +14,13 @@ Use Option instead of Alt on macOS. **The old `Shift+Alt+U` still cycles forward
 
 A one-time notice appears on first use of 0.2.0. Private storage records only the version of this notice. OiCamelCase leaves your keymap unchanged.
 
+If another command or plugin uses `Shift+Alt+B`, right-click in the editor and choose **OiCamelCase → 反向循环命名风格 (Backward)**. You can keep your current shortcuts.
+
 ---
 
 > Made by SunCall · Website: [suncall.net](https://suncall.net)
 
-OiCamelCase is a naming-style conversion plugin for OpenIDEA: cycle forward or backward across **9 naming styles** and **3 digit modes**, jump directly with a **live-preview Quick Pick**, transform multi-line / multi-cursor selections, or batch-convert recognized identifiers in a selection — all configurable in native IDE Settings.
+OiCamelCase converts names in OpenIDEA. Place the caret on a name or select some text to change its naming style.
 
 - Made by: SunCall
 - Website: [suncall.net](https://suncall.net)
@@ -28,6 +30,15 @@ OiCamelCase is a naming-style conversion plugin for OpenIDEA: cycle forward or b
 - License: Apache-2.0
 - Version: 0.2.0
 - Platform: OpenIDEA only — not for JetBrains IDEA
+
+## Upgrading from 0.1.0 to 0.2.0
+
+- **Nine styles, up from five.** The original five styles remain in the default cycle. Use `dot.case`, `Train-Case`, `space case` and `Title Case` directly or add them to the cycle in Settings.
+- **Cycle backward, preview or convert directly.** Press `Shift+Alt+B` to step back or `Shift+Alt+K` to preview. Press Enter to apply or Esc to cancel. You can also choose a style from the editor context menu.
+- **Convert multiple names in a selection.** For example, select an array of JSON objects to convert their keys to camelCase while keeping every value intact.
+- **Customize conversion rules.** In Settings → Plugins → OiCamelCase, reorder the cycle, choose a fixed digit mode or protect names such as `MySQL`.
+
+See the [changelog](docs/changelog.md) for more improvements and fixes.
 
 ## 1. What it solves
 
@@ -133,9 +144,29 @@ The 13 primary commands are grouped cleanly under the **`OiCamelCase ▸`** subm
 
 For example, converting `SELECT user_id FROM sys_user WHERE status='IN_PROGRESS';` to camelCase yields `SELECT userId FROM sysUser WHERE status='IN_PROGRESS';`.
 
-To convert a field list or JSON to lower camel case, select the text and choose **OiCamelCase → Convert Identifiers in Selection → camelCase**. A plain list such as `user_id, order_no` becomes `userId, orderNo`. Repeated entries in plain text are allowed.
+In plain text, converting a field list such as `user_id, order_no` to camelCase produces `userId, orderNo`. Repeated entries are allowed.
+
+#### Convert JSON keys to camelCase in bulk
+
+Select an object or array in a JSON or JSONC file, right-click in the editor and choose **OiCamelCase → Convert Identifiers in Selection… → camelCase**.
+
+Before
+
+```json
+[{"user_id": 17, "display_name": "order_no", "paid_total": 7.00}]
+```
+
+After
+
+```json
+[{"userId": 17, "displayName": "order_no", "paidTotal": 7.00}]
+```
+
+The batch command converts only unescaped keys. The string value `"order_no"` and the number `7.00` stay exactly as written.
 
 Separate objects in an array can each have a `userId`. If `user_id` would become a second `userId` in the same object, the entire operation is cancelled. The cycle, direct and preview commands also check sibling keys outside the selection. Enable `notifyOnSkip` to see the reason.
+
+#### Selection and language rules
 
 Ordinary commands leave JSON escape sequences and unquoted literals intact. If the caret word includes the `n` from `\n`, select the word after the escape explicitly.
 

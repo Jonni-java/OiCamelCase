@@ -14,11 +14,13 @@ macOS 将 Alt 换成 Option。**旧版 `Shift+Alt+U` 空闲时仍能正向循环
 
 首次使用 0.2.0 时会收到一次提醒。插件只在私有存储中记录已提醒的版本，不改个人键位。
 
+如果 `Shift+Alt+B` 已被其他命令或插件占用，可在编辑器中右键选择 **OiCamelCase → 反向循环命名风格 (Backward)**，无需改键。
+
 ---
 
 > 日出来电（SunCall）出品 · 官网：[suncall.net](https://suncall.net)
 
-OiCamelCase 是 OpenIDEA 的命名风格转换插件：支持在 **9 种命名风格**与 **3 种数字处理方式**之间正反向循环、带实时预览一键直达、多光标/多行转换，以及选中代码块的批量标识符转换，并提供完整的原生设置页。
+OiCamelCase 是 OpenIDEA 的命名风格转换插件。把光标放在名称上，或选中一段文本，就能切换命名风格。
 
 - 出品：日出来电（SunCall）
 - 官网：[suncall.net](https://suncall.net)
@@ -28,6 +30,15 @@ OiCamelCase 是 OpenIDEA 的命名风格转换插件：支持在 **9 种命名�
 - 许可：Apache-2.0
 - 当前版本：0.2.0
 - 平台：仅 OpenIDEA，不支持 JetBrains IDEA
+
+## 从 0.1.0 升级到 0.2.0
+
+- **从 5 种风格扩展到 9 种。** 默认仍按原来的 5 种风格循环。新增的 `dot.case`、`Train-Case`、`space case` 和 `Title Case` 可直接使用，也可在设置中加入循环。
+- **支持反向循环、实时预览和直达转换。** 按 `Shift+Alt+B` 退回上一步。按 `Shift+Alt+K` 预览，回车应用，Esc 取消。也可以从右键菜单直接选择目标风格。
+- **支持批量转换选区内的名称。** 例如，选中一组 JSON 对象，就能一次把键名转成小驼峰，保留所有值。
+- **转换规则可自定义。** 在「设置 → 插件 → OiCamelCase」中调整循环顺序、固定数字处理方式，或添加 `MySQL` 等保护词。
+
+更多改进和修复见[更新日志](docs/changelog.zh-CN.md)。
 
 ## 一、这个插件解决什么问题
 
@@ -133,9 +144,29 @@ user2Name → User2Name → user_2_name → user2_name → user_2name
 
 例如将 `SELECT user_id FROM sys_user WHERE status='IN_PROGRESS';` 批量转为 camelCase，结果是 `SELECT userId FROM sysUser WHERE status='IN_PROGRESS';`。
 
-**批量转小驼峰**　选中字段清单或 JSON，右键打开 **OiCamelCase → 批量转换选区内标识符 → camelCase**。纯文本里的 `user_id, order_no` 会变成 `userId, orderNo`，重复字段也可以一起转换。
+在纯文本中，批量转小驼峰会将 `user_id, order_no` 改为 `userId, orderNo`。重复字段也可以一起转换。
+
+#### 将 JSON 键名批量转为小驼峰
+
+在 JSON 或 JSONC 文件中选中对象或数组，右键选择 **OiCamelCase → 批量转换选区内标识符… → camelCase**。
+
+转换前
+
+```json
+[{"user_id": 17, "display_name": "order_no", "paid_total": 7.00}]
+```
+
+转换后
+
+```json
+[{"userId": 17, "displayName": "order_no", "paidTotal": 7.00}]
+```
+
+批量命令只转换未转义的键名。字符串值 `"order_no"` 和数字 `7.00` 都保留原样。
 
 JSON 数组中的不同对象可以各有一个 `userId`。如果同一个对象同时有 `user_id` 和 `userId`，转换后会重名，整次操作取消。循环、直达和预览也会检查选区外的同级键。开启 `notifyOnSkip` 可查看跳过原因。
+
+#### 选区与语言规则
 
 普通命令不会改写 JSON 转义序列或引号外的字面量。若光标取词包含了 `\n` 的 `n`，可单独选中后面的单词再转换。
 
