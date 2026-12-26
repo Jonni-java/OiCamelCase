@@ -24,7 +24,7 @@ impl Command {
     /// 只接受插件清单中注册的命令 ID。
     pub(crate) fn parse(id: &str) -> Option<Self> {
         Some(match id {
-            "cycle" => Self::Cycle(Direction::Forward),
+            "cycle" | "cycle-legacy" => Self::Cycle(Direction::Forward),
             "cycle-backward" => Self::Cycle(Direction::Backward),
             "pick" => Self::Pick,
             "convert-selection-identifiers" => Self::Batch,

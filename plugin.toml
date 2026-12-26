@@ -18,7 +18,7 @@ icon = "icons/plugin.svg"
 icon-dark = "icons/plugin_dark.svg"
 
 [capabilities]
-required = ["editor.read", "editor.write"]
+required = ["editor.read", "editor.write", "storage"]
 
 [contributes.settings]
 schema = "settings.schema.json"
@@ -32,6 +32,14 @@ when = "textEditorActive"
 [[contributes.commands]]
 id = "cycle-backward"
 title = "反向循环命名风格 (Backward)"
+category = "OiCamelCase"
+when = "textEditorActive"
+
+# 0.1.0 只提供 U。独立绑定让 OpenIDEA 在 U 被占用时仍能注册新版 N，
+# 并保留老用户为原 cycle 命令显式指定的键位，不在右键菜单中重复显示。
+[[contributes.commands]]
+id = "cycle-legacy"
+title = "旧版 U 正向循环（兼容 0.1.0）"
 category = "OiCamelCase"
 when = "textEditorActive"
 
@@ -103,6 +111,18 @@ when = "textEditorActive"
 
 [[contributes.keymaps]]
 command = "cycle"
+key = "Shift+Alt+N"
+
+[[contributes.keymaps]]
+command = "cycle-backward"
+key = "Shift+Alt+B"
+
+[[contributes.keymaps]]
+command = "pick"
+key = "Shift+Alt+K"
+
+[[contributes.keymaps]]
+command = "cycle-legacy"
 key = "Shift+Alt+U"
 
 [[contributes.menus]]

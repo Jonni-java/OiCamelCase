@@ -2092,3 +2092,66 @@ fn oversized_replacement_has_no_partial_edits_and_reports_limit() {
     assert_eq!(notices.len(), 1);
     assert!(notices[0].body.contains("8 MiB"));
 }
+
+/// 模拟真实宿主激活。插件重载后才有新的实例，存储与个人键位仍由宿主管理。
+fn activated_plugin() -> OiCamelCase {
+    let mut plugin = OiCamelCase::default();
+    plugin
+        .activate(&openidea_plugin::Context {
+            plugin_id: "suncall.oi.camelcase".to_owned(),
+            plugin_version: "0.2.0".to_owned(),
+            api_version: "1.19".to_owned(),
+            capabilities: vec![
+                "editor.read".into(),
+                "editor.write".into(),
+                "storage".into(),
+            ],
+        })
+        .unwrap();
+    plugin
+}
+
+#[test]
+fn shortcut_notice_is_localized_once_and_survives_instance_recreation() {
+    for (locale, reset) in [("zh-CN", "重置快捷键"), ("en-US", "Reset Shortcuts")] {
+        let host = MockHost::install();
+        host.set_locale(locale);
+        let mut plugin = activated_plugin();
+        assert!(host.notifications().is_empty());
+        host.open_editor("file.txt", "text", "user_name", &[(0, 2, 0, 2)]);
+        run(&mut plugin, &host, "to-camel");
+        assert_eq!(host.editor_text(), "userName");
+        let notices = host.notifications();
+        assert_eq!(notices.len(), 1);
+        assert!(notices[0].title.contains("0.2.0"));
+        for label in ["N", "B", "K", "U", reset] {
+            assert!(notices[0].body.contains(label), "{label}");
+        }
+        if locale == "zh-CN" {
+            for label in ["设置 → 按键映射", "code.cycleCase", "应用"] {
+                assert!(notices[0].body.contains(label), "{label}");
+            }
+        }
+        run(&mut plugin, &host, "cycle");
+        assert_eq!(host.editor_text(), "UserName");
+        run(&mut activated_plugin(), &host, "cycle-legacy");
+        assert_eq!(host.editor_text(), "user_name");
+        assert_eq!(host.notifications().len(), 1);
+        assert_eq!(host.storage().len(), 1);
+        assert_eq!(
+            host.storage().get("shortcut-notice").map(String::as_str),
+            Some("0.2.0")
+        );
+    }
+}
+
+#[test]
+fn shortcut_notice_storage_failure_does_not_block_conversion() {
+    let host = MockHost::install().with_capabilities(&["editor.read", "editor.write"]);
+    host.open_editor("file.txt", "text", "user_name", &[(0, 2, 0, 2)]);
+    let mut plugin = activated_plugin();
+    run(&mut plugin, &host, "cycle-legacy");
+    assert_eq!(host.editor_text(), "USER_NAME");
+    assert!(host.storage().is_empty());
+    assert!(host.notifications().is_empty());
+}
