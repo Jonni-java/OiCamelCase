@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use openidea_plugin::{host, register_plugin, Error, Invocation, LogLevel, Plugin};
 
 mod adapter;
+pub mod config;
 pub mod core;
 
 use core::Variant;

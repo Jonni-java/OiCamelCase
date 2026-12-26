@@ -1,0 +1,79 @@
+{
+  "properties": {
+    "cycleStyles": {
+      "type": "array",
+      "title": "参与循环的命名风格",
+      "description": "正向/反向循环依次经过的风格及顺序（点击 Add 通过下拉框新增，支持上下调整顺序或删除；重复选择的风格运行时会自动去重，仅保留首次出现的位置）。",
+      "group": "循环与风格",
+      "items": {
+        "type": "string",
+        "enum": [
+          "camelCase",
+          "PascalCase",
+          "snake_case",
+          "SCREAMING_SNAKE_CASE",
+          "kebab-case",
+          "dot.case",
+          "Train-Case",
+          "space case",
+          "Title Case"
+        ],
+        "default": "camelCase"
+      },
+      "default": [
+        "camelCase",
+        "PascalCase",
+        "snake_case",
+        "SCREAMING_SNAKE_CASE",
+        "kebab-case"
+      ]
+    },
+    "digitMode": {
+      "type": "string",
+      "title": "数字处理模式",
+      "description": "连续数字的拼接方式：cycle（三模式轮流循环，兼容 0.1.0 默认）、split（独立拆开，如 user_2_name）、previous（粘在前词，如 user2_name）、next（粘在后词，如 user_2name）。",
+      "group": "循环与风格",
+      "enum": ["cycle", "split", "previous", "next"],
+      "default": "cycle"
+    },
+    "hyphenInWord": {
+      "type": "string",
+      "title": "光标取词是否包含连字符（-）",
+      "description": "auto（默认）在代码中保护减法，在样式、配置、引号及同一位置刚生成的词内识别连字符。always 允许把 a-b 当作一个词，never 严格在连字符处断开。首尾和连续的减号始终保留。",
+      "group": "取词与选区",
+      "enum": ["always", "auto", "never"],
+      "default": "auto"
+    },
+    "preserveAffixes": {
+      "type": "boolean",
+      "title": "保留前导与尾随下划线",
+      "description": "转换 _userName、__init__ 等标识符时，保留首尾连续下划线不被丢弃。",
+      "group": "取词与选区",
+      "default": true
+    },
+    "preserveWrappers": {
+      "type": "boolean",
+      "title": "显式选区保留外层引号与尾随标点",
+      "description": "选中带外层引号、括号或尾随分号/逗号/冒号的文本（如 \"user_name\", 或 user_name;）时，保留外层符号，仅转换内部标识符。",
+      "group": "取词与选区",
+      "default": true
+    },
+    "protectedWords": {
+      "type": "array",
+      "title": "自定义保护词 / 专有名词",
+      "description": "分词时保持整体不被拆散的专有名词或缩写（例如：MySQL、OAuth、iOS、GraphQL）。",
+      "group": "取词与选区",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "notifyOnSkip": {
+      "type": "boolean",
+      "title": "跳过无变化或批量转换完成时显示通知",
+      "description": "开启后，未找到可转换标识符或完成选区批量转换时会弹出轻量信息提示；默认关闭（仅记录日志）。",
+      "group": "反馈提示",
+      "default": false
+    }
+  }
+}
